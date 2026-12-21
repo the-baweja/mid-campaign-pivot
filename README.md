@@ -97,9 +97,9 @@ This is one of two orchestrators in the **AI Skills for Media Buyers — v2** la
 
 ---
 
-## Want Baweja Media to work on your ads with you?
+## Want to work with us?
 
-Every ad account has a story behind its numbers. On a discovery call, you sit with our team and walk them through yours: your ads, your numbers, and the problems you're stuck on right now. They listen, understand where your business is and where you want to take it, and propose the way forward. If it's the right fit, we take it up from there and build it with you.
+We'll understand where your business is right now, where you want to take it, and what it will take. Then we'll tell you straight how working together would look.
 
 [Book a Discovery Call →](https://sannidhyabaweja.com/go/c/gh-mid-campaign-pivot)
 
