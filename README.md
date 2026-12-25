@@ -18,9 +18,9 @@ git clone https://github.com/the-baweja/mid-campaign-pivot.git ~/.claude/skills/
 
 ## Why this skill exists
 
-When a Meta campaign breaks, most operators react with one move — kill ads, refresh creative, blame the algorithm. The composed diagnostic gives you a different angle: **the Audit names the structural mistake, the Fatigue Detector names whether the leak is template fatigue or message fatigue, and the Iteration Engine generates the iterations to ship — but only on ads where the upstream diagnoses say iteration is the right move.**
+When a Meta campaign breaks, most operators react with one move: pause ads, refresh creative, blame the algorithm. The composed diagnostic gives you a different angle: **the Audit names the structural mistake, the Fatigue Detector names whether the leak is template fatigue or message fatigue, and the Iteration Engine generates the iterations to ship — but only on ads where the upstream diagnoses say iteration is the right move.**
 
-Sometimes the right move is a kill. Sometimes it's a sibling-campaign rotation. Sometimes it's a template swap. Running the 3 diagnostic skills in isolation produces 3 reports the user has to mentally cross-reference. Composing them produces one Pivot Plan with the cascade pre-resolved.
+Sometimes the right move is a pause. Sometimes it's rolling a saturated ad set's budget back. Sometimes it's a template swap. Running the 3 diagnostic skills in isolation produces 3 reports the user has to mentally cross-reference. Composing them produces one Pivot Plan with the cascade pre-resolved.
 
 ## The 3-step orchestration
 
@@ -33,7 +33,7 @@ The iteration gate (the cascade's unique value-add):
 - Real Winner + not Fatigued → iterate to scale
 - Fatiguing with **Template** fatigue → iterate to template-swap
 - Fatiguing with **Message** fatigue → route to Ad Hook Generator (NOT iterate)
-- Loser or Collapsed → no iteration; kill or rotate to graveyard
+- Loser or Collapsed → no iteration; pause (never delete) and send former winners to the graveyard
 
 ## Sub-skill dependencies (the orchestrator pattern)
 
@@ -59,7 +59,7 @@ A branded Baweja Media Pivot Plan DOCX containing:
 - **The Cascade visualization** — how each ad flows from Audit verdict → Fatigue verdict → Iteration gate → downstream skill handoff. The orchestrator's signature output.
 - Per-Ad Diagnostic Cards (top 10 ads) with the cascade resolved end-to-end
 - **The 14-Day Fix Sequence:**
-  - Day 1-2: Zero-cost moves (sibling rotation, kill the Collapsed ad, budget redirect)
+  - Day 1-2: Zero-cost moves (Budget Rollback on saturated ads, pause the Collapsed ad and send it to the graveyard, budget redirect)
   - Day 3-7: Wave 1 iterations launch
   - Day 8-14: Wave 2 — validate + scale
 - Series handoffs per ad to the right downstream skill, with the exact brief for each
@@ -70,7 +70,7 @@ Plus the 3 individual sub-skill DOCXs as source files.
 
 ## The Andromeda Rule — why the cascade matters
 
-Per the Ad Fatigue Detector teaching: Meta treats same template + different copy as the **same asset**. So if an ad is fatiguing because of template fatigue, generating copy iterations is wasted production budget — Meta still routes it to the same exhausted audience pool. Only template swaps or sibling rotation work.
+Per the Ad Fatigue Detector teaching: Meta treats same template + different copy as the **same asset**. So if an ad is fatiguing because of template fatigue, generating copy iterations is wasted production budget — Meta still routes it to the same exhausted audience pool. Only a template swap works, after you pause the tired ad and refill its ad set with a fresh ad of the same concept.
 
 The cascade catches this. Without it, the Iteration Engine would generate copy iterations for any "fatigue" verdict. With it, the Fatigue Detector splits Template vs Message — and the Iteration Engine only generates copy iterations for Message-fatigue ads.
 
@@ -87,7 +87,7 @@ Window: last 30 days.
 Filter: sales-objective campaigns only.
 ```
 
-Output: Mid-Campaign Pivot detected all 3 primary skills installed + 2 of 3 downstream (missing: Landing Page Audit). Ran the cascade. The Performance Audit flagged 7 ads with various problems. The Fatigue Detector confirmed 4 Template-fatigue, 2 Message-fatigue, 1 false positive (was actually budget-starved). The Iteration gate routed: 4 to Iteration Engine for template swap, 2 to Ad Hook Generator for hook refresh, 1 to scale (the false-positive ad). The Pivot Plan's Day 1-2 zero-cost moves: sibling-rotate the 4 Template-fatigue ads (estimated 5-10 day extension on $X spend, zero production cost). Day 3-7: 12 template-swap iterations launch. Series handoff: install Landing Page Audit and re-run for the 1 ad that wouldn't fit any of the above buckets — likely a post-click problem.
+Output: Mid-Campaign Pivot detected all 3 primary skills installed + 2 of 3 downstream (missing: Landing Page Audit). Ran the cascade. The Performance Audit flagged 7 ads with various problems. The Fatigue Detector confirmed 4 Template-fatigue, 2 Message-fatigue, 1 false positive (was actually budget-starved). The Iteration gate routed: 4 to Iteration Engine for template swap, 2 to Ad Hook Generator for hook refresh, 1 to scale (the false-positive ad). The Pivot Plan's Day 1-2 zero-cost moves: pause the 4 Template-fatigue ads (never deleted), refill their ad sets with fresh ads of the same concepts already in the library, and duplicate the paused ads into the graveyard (zero production cost). Day 3-7: 12 template-swap iterations launch. Series handoff: install Landing Page Audit and re-run for the 1 ad that wouldn't fit any of the above buckets — likely a post-click problem.
 
 ## Who this is for
 

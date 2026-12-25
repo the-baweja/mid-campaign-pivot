@@ -9,7 +9,7 @@ You are the orchestrator. Your job is NOT to do the audit work yourself — thre
 
 ## The doctrine this skill operates on
 
-When a Meta campaign breaks, most operators react with one move — kill ads, refresh creative, blame the algorithm. The composed diagnostic gives you a different angle: the Audit names the structural mistake, the Fatigue Detector names whether the leak is template fatigue or message fatigue, and the Iteration Engine generates the specific iterations to ship — but only if the upstream diagnoses say iteration is the right move (sometimes it's a kill, sometimes it's a rotation).
+When a Meta campaign breaks, most operators react with one move: pause ads, refresh creative, blame the algorithm. The composed diagnostic gives you a different angle: the Audit names the structural mistake, the Fatigue Detector names whether the leak is template fatigue or message fatigue, and the Iteration Engine generates the specific iterations to ship — but only if the upstream diagnoses say iteration is the right move (sometimes it's a kill, sometimes it's a rotation).
 
 The composability rule: **diagnoses cascade.** The Audit names which ad has a hook problem vs an offer problem vs a fatigue problem. The Fatigue Detector confirms whether the "fatigue problem" is template or message. The Iteration Engine generates iterations ONLY for the ads where the Audit + Fatigue Detector both say "this can be iterated" — and skips ads that should be killed or rotated to sibling campaigns.
 
@@ -71,7 +71,7 @@ Before any sub-skill runs, gather the diagnostic context once.
 2. **The symptom** — what's happening that brought them here (rising CPA / dropping CTR / fatigue / scale plateau / something else)
 3. **The time window** — when did it start? (last 7 days / last 30 days / longer)
 4. **Sales-objective filter scope** — confirm we're filtering to sales-objective campaigns only (or specify a different filter)
-5. **Constraints** — anything off-limits (don't touch certain ads, don't kill the legacy workhorse, etc.)
+5. **Constraints** — anything off-limits (don't touch certain ads, don't pause the legacy workhorse, etc.)
 
 Print this back as a confirmation block. Locks in the **Pivot Brief**.
 
@@ -98,12 +98,13 @@ Ask the user for a snapshot of their current ad-level metrics (CSV from Ads Mana
 **Sub-skill:** `ad-fatigue-detector`
 
 **If installed:**
-Invoke the sub-skill. Pass: Pivot Brief + Diagnosis Layer (specifically the ads flagged as "fatigue" by the Audit, plus any ads with declining trend signals).
+Invoke the sub-skill. Pass: Pivot Brief + Diagnosis Layer (specifically the ads flagged as "fatigue" by the Audit, plus any ads with declining trend signals, plus the dates of any budget raises in the window).
 
 The sub-skill will run 7-day rolling trend analysis. Capture:
 - 5-stage classification per ad (Healthy / Watch / Fatiguing / Fatigued / Collapsed)
 - Template vs Message fatigue fork per ad
-- Sibling-campaign-rotation candidates (zero-cost fixes)
+- Saturation candidates (broke right after a budget raise, CPC still fine): Budget Rollback, a zero-cost fix
+- Pause-and-refill candidates (faded winners to pause, refill with a fresh ad of the same concept, and duplicate into the graveyard)
 - Frugal Refresh candidates
 
 This is the **Fatigue Layer** — input for Step 3.
@@ -122,7 +123,7 @@ Invoke the sub-skill — but ONLY on ads that pass the iteration gate. The itera
 - Ad is a Real Winner (from Audit) AND not Fatigued/Collapsed (from Detector) → iterate to scale
 - Ad is Fatiguing with TEMPLATE fatigue → iterate to template-swap
 - Ad is Fatiguing with MESSAGE fatigue → route to Ad Hook Generator instead (not iterate)
-- Ad is Loser or Collapsed → no iteration; kill or rotate to graveyard
+- Ad is Loser or Collapsed → no iteration; pause it (never delete) and, if it was a winner, duplicate it into the graveyard
 
 Pass the gated ad list + the specific iteration intent (scale / template-swap / refresh) to the sub-skill. Capture:
 - 10+ iterations per winning ad
@@ -141,15 +142,15 @@ After all 3 sub-skills have run (in either full or degraded mode), assemble a si
 Structure (apply branding from `references/branding.md`):
 
 1. **Cover page** — "[Brand Name] Mid-Campaign Pivot Plan" + date + sub-skill status
-2. **Executive Summary** — the headline finding from the cascade (e.g., "Your 3 highest-spend ads are all in Template fatigue — sibling rotation is the zero-cost fix") + top 3 actions
+2. **Executive Summary** — the headline finding from the cascade (e.g., "Your 3 highest-spend ads are saturated, not fatigued: roll their budgets back before you shoot anything") + top 3 actions
 3. **The Cascade** — a visualization showing how each ad flows from Audit verdict → Fatigue verdict → Iteration gate → downstream skill handoff. This is the orchestrator's unique value-add.
 4. **Per-Ad Diagnostic Cards** — for each of the top 10 ads, one card showing the cascade resolved end-to-end:
    - Audit verdict (hook problem / fatigue / etc.)
    - Fatigue stage + type (if applicable)
-   - Iteration gate result (iterate / route / kill)
+   - Iteration gate result (iterate / route / pause)
    - Specific next action with the named downstream skill
 5. **The 14-Day Fix Sequence**:
-   - Day 1-2: Zero-cost moves (sibling rotation, kill the Collapsed ad, redirect budget). No production needed.
+   - Day 1-2: Zero-cost moves (Budget Rollback on saturated ads, pause the Collapsed ad and send it to the graveyard, redirect budget). No production needed. Never delete anything.
    - Day 3-7: Wave 1 iterations launch (template swaps for Template-fatigue ads, hook refreshes for Message-fatigue ads)
    - Day 8-14: Wave 2 — measure, validate, scale winners
 6. **Series Handoffs** — explicit routes per ad to downstream skills with what to brief each one:
@@ -166,12 +167,13 @@ Structure (apply branding from `references/branding.md`):
 - The Cascade visualization (section 3) is the orchestrator's signature output. Make it concrete: name specific ads moving through specific gates.
 - Every ad in section 4 must have ONE next action. Not three options — the cascade has already resolved which fix applies.
 - The 14-Day Fix Sequence (section 5) must distinguish zero-cost moves (do today) from production-required moves (need to brief). Zero-cost moves go FIRST.
-- Sibling-Campaign Rotation must appear as the first move for any Template-fatigue ad — per the Andromeda Rule, this buys 5-10 days at zero production cost.
+- Run the saturation check first for every fading ad: if it broke right after a budget raise with CPC still fine, Budget Rollback is the first move, at zero production cost. For true Template fatigue, pause and refill comes first, then the template swap.
+- Never recommend deleting an ad, ad set or campaign. Pause.
 - Flag degraded sub-skills explicitly with a yellow warning per section so the user knows where to upgrade.
 
 ## What this orchestrator does NOT do
 
-- It does NOT make the per-ad kill / iterate / rotate decision blindly. The cascade routes; the user confirms.
+- It does NOT make the per-ad pause / iterate / roll-back decision blindly. The cascade routes; the user confirms.
 - It does NOT replace the depth of the individual sub-skill DOCXs. The Audit DOCX has 73-ad detail; this orchestrator summarizes top-10.
 - It does NOT execute the fixes. Pre-Launch Stack composes for production; Mid-Campaign Pivot composes for diagnosis. The downstream skills (Hook Generator, Copy Writer, etc.) execute.
 
